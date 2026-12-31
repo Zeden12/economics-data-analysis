@@ -1,0 +1,91 @@
+# Rwanda: how are GDP growth, inflation and investment related over time?
+# Command line, from the repo folder: gretlcli -b ./gretl/rwanda_economic_timeseries.inp
+
+# ---- 1. Load data ----
+# On another computer, edit this one line: the full path of the gretl folder
+set workdir "D:/economics-data-analysis/gretl"
+open data/rwanda_wb.csv
+set verbose off
+setobs 1 1960 --time-series
+series year = $obsmajor
+series d1994 = (year == 1994)               # genocide year
+series d1995 = (year == 1995)               # rebound year
+series d1975 = (year == 1975)               # very high deflator inflation
+series d0620 = (year >= 2006 && year <= 2020)  # low investment figures, cause not confirmed
+series d2006 = (year == 2006)
+series d2021 = (year == 2021)
+series d_investment = diff(investment)      # yearly change in investment
+list vars = gdp_growth deflator_inflation investment
+
+outfile outputs/results.txt
+# ---- 2. Coverage, plots and description ----
+print "2. YEARS 1960-2025: missing values are left empty"
+loop foreach i gdp_growth deflator_inflation inflation investment
+    printf "%-20s missing %d:", "$i", sum(missing($i))
+    loop t = 1..$nobs
+        if missing($i[t])
+            printf " %d", year[t]
+        endif
+    endloop
+    printf "\n"
+    string marks = "set arrow from 1994, graph 0 to 1994, graph 1 nohead dt 3; set arrow from 2006, graph 0 to 2006, graph 1 nohead dt 2; set arrow from 2021, graph 0 to 2021, graph 1 nohead dt 2;"
+    gnuplot $i --time-series --with-lines --output=outputs/$i.png { @marks set title "$i (dotted 1994, dashed 2006 and 2021)"; }
+endloop
+smpl 1961 2025
+summary vars --simple
+corr vars
+print "Same statistics without 1994:"
+smpl year != 1994 --restrict
+summary vars --simple
+corr vars
+smpl full
+smpl 1961 2025
+
+# ---- 3. ADF unit root tests (H0: unit root, i.e. not stationary) ----
+loop foreach i gdp_growth deflator_inflation investment d_investment
+    adf 4 $i --c --test-down
+endloop
+
+# ---- 4. Main model and tests of its errors ----
+ols gdp_growth const deflator_inflation investment d1994 d0620
+modtest --autocorr 1 --quiet
+scalar p_bg1 = $pvalue
+modtest --autocorr 2 --quiet
+scalar p_bg2 = $pvalue
+modtest --breusch-pagan --quiet
+scalar p_bp = $pvalue
+modtest --white --quiet
+scalar p_white = $pvalue
+scalar use_hac = min({p_bg1, p_bg2, p_bp, p_white}) < 0.05
+string opt = use_hac ? "--robust" : ""
+printf "\nHAC standard errors needed (any test p < 0.05)? %s\n", use_hac ? "yes" : "no"
+
+# ---- 5. Main model (final errors), then without the 2006-2020 dummy ----
+ols gdp_growth const deflator_inflation investment d1994 d0620 @opt
+ols gdp_growth const deflator_inflation investment d1994 @opt
+
+# ---- 6. Checks table ----
+strings names = defarray("Main model", "No 2006-2020 dummy", "No 1994 dummy", "No dummies", "Add 1995 dummy", "Add 1995 and 1975 dummies", "Change in inv., no 2006/21", "Consumer infl. 1996-2025")
+strings specs = defarray("deflator_inflation investment d1994 d0620", "deflator_inflation investment d1994", "deflator_inflation investment d0620", "deflator_inflation investment", "deflator_inflation investment d1994 d0620 d1995", "deflator_inflation investment d1994 d0620 d1995 d1975", "deflator_inflation d_investment d1994 d2006 d2021", "inflation investment d0620")
+printf "\n6. CHECKS (dependent variable: gdp_growth)\n"
+printf "%-28s %3s %9s %7s %9s %7s %6s\n", "model", "n", "b_infl", "p", "b_inv", "p", "R2"
+loop i = 1..nelem(specs)
+    if i == 8
+        smpl 1996 2025
+    endif
+    string spec = specs[i]
+    ols gdp_growth const @spec @opt --quiet
+    scalar n = $T - (i == 7 ? 2 : 0)        # dummying a year is the same as leaving it out
+    printf "%-28s %3d %9.3f %7.3f %9.3f %7.3f %6.3f\n", names[i], n, $coeff[2], 2*pvalue(t, $df, abs($coeff[2]/$stderr[2])), $coeff[3], 2*pvalue(t, $df, abs($coeff[3]/$stderr[3])), $rsq
+    if i == 5
+        printf "    1995 dummy: %.2f, p = %.3f\n", $coeff(d1995), 2*pvalue(t, $df, abs($coeff(d1995)/$stderr(d1995)))
+    endif
+endloop
+printf "\nLimit: real growth is computed using the deflator, so errors in the deflator\n"
+printf "can create a negative link between growth and deflator inflation.\n"
+printf "The inflation result depends on single years (1995, 1975): not a firm finding.\n"
+end outfile
+
+string report = readfile("outputs/results.txt")
+printf "%s", report
+smpl full                                   # sample back to 1960-2025

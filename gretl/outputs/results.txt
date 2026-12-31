@@ -1,0 +1,215 @@
+2. YEARS 1960-2025: missing values are left empty
+gdp_growth           missing 1: 1960
+wrote D:/economics-data-analysis/gretl/outputs/gdp_growth.png
+deflator_inflation   missing 1: 1960
+wrote D:/economics-data-analysis/gretl/outputs/deflator_inflation.png
+inflation            missing 9: 1960 1961 1962 1963 1964 1965 1966 1994 1995
+wrote D:/economics-data-analysis/gretl/outputs/inflation.png
+investment           missing 0:
+wrote D:/economics-data-analysis/gretl/outputs/investment.png
+
+                          Mean      Median        S.D.         Min         Max
+gdp_growth              4.9415      6.9160      9.7219     -50.248      35.224
+deflator_inflati~       9.5136      7.0287      13.830     -7.9713      87.969
+investment              32.851      34.495      10.081      15.224      52.022
+
+
+Correlation Coefficients, using the 65 observations 1961 - 2025
+Two-tailed critical values for n = 65: 5% 0.2441, 1% 0.3173
+
+      gdp_growth deflator_infla~      investment
+          1.0000         -0.0640          0.0355 gdp_growth
+                          1.0000          0.0857 deflator_infla~
+                                          1.0000 investment
+
+Same statistics without 1994:
+
+                          Mean      Median        S.D.         Min         Max
+gdp_growth              5.8038      6.9625      6.8493     -12.465      35.224
+deflator_inflati~       9.3937      6.9963      13.906     -7.9713      87.969
+investment              32.908      34.608      10.150      15.224      52.022
+
+
+Correlation Coefficients, using the 64 observations 1 - 64
+Two-tailed critical values for n = 64: 5% 0.2461, 1% 0.3198
+
+      gdp_growth deflator_infla~      investment
+          1.0000         -0.0201          0.0042 gdp_growth
+                          1.0000          0.0892 deflator_infla~
+                                          1.0000 investment
+
+
+Augmented Dickey-Fuller test for gdp_growth
+testing down from 4 lags, criterion AIC
+sample size 64
+unit-root null hypothesis: a = 1
+
+  test with constant 
+  including 0 lags of (1-L)gdp_growth
+  model: (1-L)y = b0 + (a-1)*y(-1) + e
+  estimated value of (a - 1): -1.06453
+  test statistic: tau_c(1) = -8.44672
+  asymptotic p-value 2.348e-14
+  1st-order autocorrelation coeff. for e: 0.006
+
+
+Augmented Dickey-Fuller test for deflator_inflation
+testing down from 4 lags, criterion AIC
+sample size 64
+unit-root null hypothesis: a = 1
+
+  test with constant 
+  including 0 lags of (1-L)deflator_inflation
+  model: (1-L)y = b0 + (a-1)*y(-1) + e
+  estimated value of (a - 1): -0.910985
+  test statistic: tau_c(1) = -7.202
+  asymptotic p-value 9.312e-11
+  1st-order autocorrelation coeff. for e: -0.003
+
+
+Augmented Dickey-Fuller test for investment
+testing down from 4 lags, criterion AIC
+sample size 64
+unit-root null hypothesis: a = 1
+
+  test with constant 
+  including one lag of (1-L)investment
+  model: (1-L)y = b0 + (a-1)*y(-1) + ... + e
+  estimated value of (a - 1): -0.18934
+  test statistic: tau_c(1) = -2.30496
+  asymptotic p-value 0.1704
+  1st-order autocorrelation coeff. for e: -0.012
+
+
+Augmented Dickey-Fuller test for d_investment
+testing down from 4 lags, criterion AIC
+sample size 64
+unit-root null hypothesis: a = 1
+
+  test with constant 
+  including 0 lags of (1-L)d_investment
+  model: (1-L)y = b0 + (a-1)*y(-1) + e
+  estimated value of (a - 1): -1.34023
+  test statistic: tau_c(1) = -11.2242
+  asymptotic p-value 3.559e-23
+  1st-order autocorrelation coeff. for e: -0.039
+
+
+Model 1: OLS, using observations 1961-2025 (T = 65)
+Dependent variable: gdp_growth
+
+                      coefficient   std. error  t-ratio    p-value 
+  -----------------------------------------------------------------
+  const                 3.21526     4.24146      0.7581   0.4514   
+  deflator_inflati~    -0.00360521  0.0639180   -0.05640  0.9552   
+  investment            0.0635142   0.111548     0.5694   0.5712   
+  d1994               -55.2566      7.10396     -7.778    1.17e-010 ***
+  d0620                 2.27095     2.67142      0.8501   0.3987   
+
+Mean dependent var   4.941461   S.D. dependent var   9.721874
+Sum squared resid    2919.011   S.E. of regression   6.974968
+R-squared            0.517435   Adjusted R-squared   0.485264
+F(4, 60)             16.08390   P-value(F)           5.31e-09
+Log-likelihood      -215.8809   Akaike criterion     441.7618
+Schwarz criterion    452.6338   Hannan-Quinn         446.0515
+rho                  0.161968   Durbin-Watson        1.646358
+
+Excluding the constant, p-value was highest for variable 2 (deflator_inflation)
+
+
+Breusch-Godfrey test for first-order autocorrelation
+
+Test statistic: LMF = 1.719582,
+with p-value = P(F(1,59) > 1.71958) = 0.195
+
+Alternative statistic: TR^2 = 1.840804,
+with p-value = P(Chi-square(1) > 1.8408) = 0.175
+
+Ljung-Box Q' = 1.76541,
+with p-value = P(Chi-square(1) > 1.76541) = 0.184
+
+
+Breusch-Godfrey test for autocorrelation up to order 2
+
+Test statistic: LMF = 0.845233,
+with p-value = P(F(2,58) > 0.845233) = 0.435
+
+Alternative statistic: TR^2 = 1.840835,
+with p-value = P(Chi-square(2) > 1.84084) = 0.398
+
+Ljung-Box Q' = 1.81996,
+with p-value = P(Chi-square(2) > 1.81996) = 0.403
+
+
+Breusch-Pagan test for heteroskedasticity
+
+Test statistic: LM = 38.473433,
+with p-value = P(Chi-square(4) > 38.473433) = 0.000000
+
+
+White's test for heteroskedasticity
+
+Test statistic: TR^2 = 17.237239,
+with p-value = P(Chi-square(9) > 17.237239) = 0.045128
+
+
+HAC standard errors needed (any test p < 0.05)? yes
+
+Model 2: OLS, using observations 1961-2025 (T = 65)
+Dependent variable: gdp_growth
+HAC standard errors, bandwidth 3, Bartlett kernel
+
+                      coefficient   std. error   t-ratio    p-value 
+  ------------------------------------------------------------------
+  const                 3.21526      5.01545      0.6411   0.5239   
+  deflator_inflati~    -0.00360521   0.121586    -0.02965  0.9764   
+  investment            0.0635142    0.134411     0.4725   0.6383   
+  d1994               -55.2566       2.03584    -27.14     2.15e-035 ***
+  d0620                 2.27095      2.37457      0.9564   0.3427   
+
+Mean dependent var   4.941461   S.D. dependent var   9.721874
+Sum squared resid    2919.011   S.E. of regression   6.974968
+R-squared            0.517435   Adjusted R-squared   0.485264
+Log-likelihood      -215.8809   Akaike criterion     441.7618
+Schwarz criterion    452.6338   Hannan-Quinn         446.0515
+rho                  0.161968   Durbin-Watson        1.646358
+
+Excluding the constant, p-value was highest for variable 2 (deflator_inflation)
+
+
+Model 3: OLS, using observations 1961-2025 (T = 65)
+Dependent variable: gdp_growth
+HAC standard errors, bandwidth 3, Bartlett kernel
+
+                      coefficient   std. error   t-ratio    p-value 
+  ------------------------------------------------------------------
+  const                 5.76500     3.02266       1.907    0.0612    *
+  deflator_inflati~    -0.0101829   0.120699     -0.08437  0.9330   
+  investment            0.00408571  0.0925983     0.04412  0.9650   
+  d1994               -55.9574      1.70535     -32.81     1.83e-040 ***
+
+Mean dependent var   4.941461   S.D. dependent var   9.721874
+Sum squared resid    2954.168   S.E. of regression   6.959094
+R-squared            0.511623   Adjusted R-squared   0.487604
+Log-likelihood      -216.2700   Akaike criterion     440.5400
+Schwarz criterion    449.2376   Hannan-Quinn         443.9718
+rho                  0.185085   Durbin-Watson        1.592835
+
+Excluding the constant, p-value was highest for variable 4 (investment)
+
+
+6. CHECKS (dependent variable: gdp_growth)
+model                          n    b_infl       p     b_inv       p     R2
+Main model                    65    -0.004   0.976     0.064   0.638  0.517
+No 2006-2020 dummy            65    -0.010   0.933     0.004   0.965  0.512
+No 1994 dummy                 65    -0.033   0.752     0.161   0.304  0.031
+No dummies                    65    -0.048   0.626     0.040   0.685  0.006
+Add 1995 dummy                65    -0.125   0.002     0.037   0.783  0.691
+    1995 dummy: 35.44, p = 0.000
+Add 1995 and 1975 dummies     65    -0.180   0.123     0.027   0.835  0.695
+Change in inv., no 2006/21    63    -0.010   0.931     0.041   0.797  0.515
+Consumer infl. 1996-2025      30     0.033   0.759     0.140   0.458  0.123
+
+Limit: real growth is computed using the deflator, so errors in the deflator
+can create a negative link between growth and deflator inflation.
+The inflation result depends on single years (1995, 1975): not a firm finding.

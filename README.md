@@ -10,10 +10,10 @@ Python, R and Gretl.
 | Setup and datasets for Python and R | Done |
 | Python: economic development | Done |
 | R: diamond prices | Done |
-| Gretl: Rwanda time series | Planned |
+| Gretl: Rwanda time series | Done |
 | Exam notes | Planned |
 
-Results are reported only for the Python and R projects, the ones that have been run.
+Results are reported for all three projects. The exam notes are not written yet.
 
 ## The three projects
 
@@ -148,15 +148,83 @@ is [rstudio/diamond_prices.R](rstudio/diamond_prices.R). Its full output is in
 
 **Question:** how are GDP growth, inflation and investment related over time?
 
-**Data:** World Bank annual data for Rwanda (not downloaded yet).
+**Data:** World Bank annual data for Rwanda, 1960 to 2025, downloaded on 2026-12-31
+(CC BY 4.0).
 
-**Plan:**
+| Column | Meaning |
+|---|---|
+| `gdp_growth` | Real GDP growth (annual percent) |
+| `deflator_inflation` | Inflation measured by the GDP deflator (annual percent), the main measure |
+| `inflation` | Consumer price inflation (annual percent), used as a check |
+| `investment` | Gross capital formation (percent of GDP) |
 
-- Keep 1994 and add a dummy variable for that year.
-- Compare the results with and without the dummy.
-- Check whether the series are stationary and whether the errors are autocorrelated.
+Consumer inflation is missing for 1960 to 1966, 1994 and 1995, so it cannot be used with a
+1994 dummy. The GDP deflator covers 1961 to 2025 without gaps. It measures the prices of
+everything produced, not what consumers pay (correlation with consumer inflation 0.56 over
+57 shared years). No missing value is filled in.
 
-Script: `gretl/rwanda_economic_timeseries.inp` (not written yet).
+**Investment jumps:** investment falls from 42.5% of GDP in 2005 to 15.2% in 2006 and rises
+from 18.2% in 2020 to 36.1% in 2021. This looks like a change in measurement, but no note
+explaining it was found, so **the cause is not confirmed**. The data is unchanged.
+
+**Main model:** `gdp_growth` on `deflator_inflation`, `investment`, a 1994 dummy and a
+2006 to 2020 dummy, 1961 to 2025 (65 years).
+
+**Unit root tests (ADF):** growth, deflator inflation and the change in investment are
+stationary. Investment in levels is not shown to be (p = 0.17). Sudden jumps can make a
+series look non-stationary, so the yearly change in investment is also used as a check.
+
+**Error tests:** Breusch-Godfrey finds no autocorrelation (p = 0.195 for order 1, 0.435 for
+order 2). Both heteroskedasticity tests reject (Breusch-Pagan p < 0.001, White p = 0.045),
+so HAC standard errors are used. The HAC error of a single-year dummy is unreliably small,
+so its t-ratio should not be quoted.
+
+| Main model | Coefficient | p-value |
+|---|---|---|
+| `deflator_inflation` | -0.004 | 0.976 |
+| `investment` | 0.064 | 0.638 |
+| 1994 dummy | -55.26 | < 0.001 |
+| 2006 to 2020 dummy | 2.27 | 0.343 |
+
+**Checks** (b = coefficient):
+
+| Model | n | b inflation | p | b investment | p | R-squared |
+|---|---|---|---|---|---|---|
+| Main model | 65 | -0.004 | 0.976 | 0.064 | 0.638 | 0.517 |
+| No 2006 to 2020 dummy | 65 | -0.010 | 0.933 | 0.004 | 0.965 | 0.512 |
+| No 1994 dummy | 65 | -0.033 | 0.752 | 0.161 | 0.304 | 0.031 |
+| No dummies | 65 | -0.048 | 0.626 | 0.040 | 0.685 | 0.006 |
+| Add 1995 dummy | 65 | -0.125 | 0.002 | 0.037 | 0.783 | 0.691 |
+| Add 1995 and 1975 dummies | 65 | -0.180 | 0.123 | 0.027 | 0.835 | 0.695 |
+| Change in investment, without 2006 and 2021 | 63 | -0.010 | 0.931 | 0.041 | 0.797 | 0.515 |
+| Consumer inflation, 1996 to 2025 | 30 | 0.033 | 0.759 | 0.140 | 0.458 | 0.123 |
+
+**What this says**
+
+- Investment shows no clear association with growth in any version.
+- The inflation result depends on single years, so **it is not a firm finding**. It is near
+  zero in the main model, -0.125 (p = 0.002) with a 1995 dummy, and -0.180 (p = 0.123) once
+  1975, when deflator inflation was 88%, also has a dummy.
+- 1994 dominates the fit: R-squared falls from 0.52 to 0.03 without its dummy.
+- These are associations, not causes.
+
+**Limit:** real growth is calculated using the deflator, so errors in the deflator can
+create a negative link between growth and deflator inflation.
+
+![Investment over time](gretl/outputs/investment.png)
+
+**Run it:** first edit the `set workdir` line near the top of the script if the repository
+is not in `D:/economics-data-analysis`. In the Gretl window, open the script and press
+Ctrl+R. From the command line, in the repository folder:
+
+```
+gretlcli -b ./gretl/rwanda_economic_timeseries.inp
+```
+
+If `gretlcli` is not on your PATH, use its full path, for example
+`"C:\Program Files\gretl\gretlcli.exe"`. The script is
+[gretl/rwanda_economic_timeseries.inp](gretl/rwanda_economic_timeseries.inp). Its full
+output is in [gretl/outputs/results.txt](gretl/outputs/results.txt).
 
 ## Data checks
 
@@ -164,6 +232,7 @@ Script: `gretl/rwanda_economic_timeseries.inp` (not written yet).
 |---|---|---|---|
 | `python/data/growthdj.csv` | 121 × 10 | yes, see below | 0 |
 | `rstudio/data/diamonds.csv` | 53,940 × 10 | none | 146 |
+| `gretl/data/rwanda_wb.csv` | 66 × 5 | yes, see the Gretl section | 0 |
 
 Missing values in GrowthDJ: `gdp60` 5, `gdp85` 13, `gdpgrowth` 4, `popgrowth` 14,
 `school` 3, `literacy60` 18. All other columns are complete.
@@ -180,7 +249,7 @@ python/    data/  outputs/
 rstudio/   data/  outputs/
 gretl/     data/  outputs/
 docs/      data sources and, later, exam notes
-export_data.R   creates the two CSV files
+export_data.R   creates the Python and R CSV files
 ```
 
 ## Software
@@ -196,7 +265,7 @@ R packages: ggplot2 4.0.5, dplyr 1.2.1, lmtest 0.9.40, sandwich 3.1.3, AER 1.2.1
 
 ## Recreating the data
 
-The two CSV files are already in the repository, so this is only needed to rebuild them.
+All data files are already in the repository. The Python and R ones can be rebuilt.
 From the repository folder, with AER and ggplot2 installed:
 
 ```

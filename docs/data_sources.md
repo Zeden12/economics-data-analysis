@@ -21,3 +21,19 @@ Both CSV files were created by `export_data.R` (R 4.6.2). Checked on 2026-12-31.
 - Missing values: none. Exact duplicate rows: 146.
 - CSV does not store the order of `cut`, `color` and `clarity`, so a script that reads
   this file must set it again.
+
+## Rwanda World Bank data (`gretl/data/rwanda_wb.csv`)
+
+- Annual, 1960 to 2025, one row per year. Downloaded on 2026-12-31 from the World Bank API
+  (World Development Indicators, last updated 2026-12-16):
+  `https://api.worldbank.org/v2/country/RWA/indicator/<code>`
+- Licence: CC BY 4.0 (https://datacatalog.worldbank.org/public-licenses#cc-by).
+
+| Column | Code | Indicator | Original source | Missing years |
+|---|---|---|---|---|
+| `gdp_growth` | NY.GDP.MKTP.KD.ZG | GDP growth (annual %) | National statistics, OECD, World Bank staff | 1960 |
+| `deflator_inflation` | NY.GDP.DEFL.KD.ZG | Inflation, GDP deflator (annual %) | National accounts | 1960 |
+| `inflation` | FP.CPI.TOTL.ZG | Inflation, consumer prices (annual %) | IMF International Financial Statistics | 1960-1966, 1994, 1995 |
+| `investment` | NE.GDI.TOTL.ZS | Gross capital formation (% of GDP) | National statistics, OECD, World Bank staff | none |
+
+Missing values are left empty. None are filled in.
