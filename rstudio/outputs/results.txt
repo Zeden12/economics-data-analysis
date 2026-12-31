@@ -1,0 +1,107 @@
+2. DATA CHECKS
+Rows: 53940  Columns: 10 
+      carat         cut       color     clarity       depth       table       price           x 
+  "numeric" "character" "character" "character"   "numeric"   "numeric"   "integer"   "numeric" 
+          y           z 
+  "numeric"   "numeric" 
+
+Missing values in the whole table: 0 
+Exact duplicate rows: 146 
+Price or carat of zero or less: 0 
+Rows with a length, width or depth (x, y, z) of 0 mm: 20 
+Rows with y or z above 30 mm (implausible): 3 
+
+4. DESCRIPTIVE STATISTICS
+     price           carat            depth           table             x                y         
+ Min.   :  326   Min.   :0.2000   Min.   :43.00   Min.   :43.00   Min.   : 0.000   Min.   : 0.000  
+ 1st Qu.:  950   1st Qu.:0.4000   1st Qu.:61.00   1st Qu.:56.00   1st Qu.: 4.710   1st Qu.: 4.720  
+ Median : 2401   Median :0.7000   Median :61.80   Median :57.00   Median : 5.700   Median : 5.710  
+ Mean   : 3933   Mean   :0.7979   Mean   :61.75   Mean   :57.46   Mean   : 5.731   Mean   : 5.735  
+ 3rd Qu.: 5324   3rd Qu.:1.0400   3rd Qu.:62.50   3rd Qu.:59.00   3rd Qu.: 6.540   3rd Qu.: 6.540  
+ Max.   :18823   Max.   :5.0100   Max.   :79.00   Max.   :95.00   Max.   :10.740   Max.   :58.900  
+       z         
+ Min.   : 0.000  
+ 1st Qu.: 2.910  
+ Median : 3.530  
+ Mean   : 3.539  
+ 3rd Qu.: 4.040  
+ Max.   :31.800  
+
+By cut:
+        cut count median_price median_carat
+1      Fair  1610       3282.0         1.00
+2      Good  4906       3050.5         0.82
+3 Very Good 12082       2648.0         0.71
+4   Premium 13791       3185.0         0.86
+5     Ideal 21551       1810.0         0.54
+
+5. Model 1: carat (robust HC3 standard errors)
+
+t test of coefficients:
+
+             Estimate Std. Error t value  Pr(>|t|)    
+(Intercept) 8.4486607  0.0014750  5728.1 < 2.2e-16 ***
+log(carat)  1.6758167  0.0020278   826.4 < 2.2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+R-squared: 0.933  Breusch-Pagan p: <2e-16 
+
+5. Model 2: carat + cut (robust HC3 standard errors)
+
+t test of coefficients:
+
+              Estimate Std. Error t value  Pr(>|t|)    
+(Intercept)  8.2001250  0.0083199 985.605 < 2.2e-16 ***
+log(carat)   1.6957713  0.0020034 846.438 < 2.2e-16 ***
+cutGood      0.1632449  0.0090258  18.086 < 2.2e-16 ***
+cutVery Good 0.2407533  0.0086270  27.907 < 2.2e-16 ***
+cutPremium   0.2382171  0.0085975  27.708 < 2.2e-16 ***
+cutIdeal     0.3172116  0.0085353  37.165 < 2.2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+R-squared: 0.9371  Breusch-Pagan p: <2e-16 
+
+5. Model 3: carat + cut + color + clarity (robust HC3 standard errors)
+
+t test of coefficients:
+
+               Estimate Std. Error  t value  Pr(>|t|)    
+(Intercept)   7.8568558  0.0095304  824.400 < 2.2e-16 ***
+log(carat)    1.8837175  0.0012973 1452.030 < 2.2e-16 ***
+cutGood       0.0800482  0.0047495   16.854 < 2.2e-16 ***
+cutVery Good  0.1172148  0.0045224   25.919 < 2.2e-16 ***
+cutPremium    0.1393446  0.0045264   30.785 < 2.2e-16 ***
+cutIdeal      0.1612176  0.0044967   35.853 < 2.2e-16 ***
+colorE       -0.0542774  0.0022498  -24.125 < 2.2e-16 ***
+colorF       -0.0945956  0.0022904  -41.300 < 2.2e-16 ***
+colorG       -0.1603780  0.0022368  -71.699 < 2.2e-16 ***
+colorH       -0.2510710  0.0023358 -107.486 < 2.2e-16 ***
+colorI       -0.3725738  0.0026159 -142.426 < 2.2e-16 ***
+colorJ       -0.5109830  0.0033070 -154.517 < 2.2e-16 ***
+claritySI2    0.4278788  0.0086742   49.328 < 2.2e-16 ***
+claritySI1    0.5929543  0.0086091   68.875 < 2.2e-16 ***
+clarityVS2    0.7421635  0.0086229   86.069 < 2.2e-16 ***
+clarityVS1    0.8122773  0.0086593   93.804 < 2.2e-16 ***
+clarityVVS2   0.9472711  0.0088301  107.278 < 2.2e-16 ***
+clarityVVS1   1.0187426  0.0089338  114.033 < 2.2e-16 ***
+clarityIF     1.1137317  0.0093905  118.601 < 2.2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+R-squared: 0.9826  Breusch-Pagan p: <2e-16 
+
+6. EFFECT SIZES
+Model 1: carat : 1% more carat goes with 1.68 % higher price; double the carat with 220 % higher
+Model 2: carat + cut : 1% more carat goes with 1.7 % higher price; double the carat with 224 % higher
+Model 3: carat + cut + color + clarity : 1% more carat goes with 1.88 % higher price; double the carat with 269 % higher
+
+Price difference from a Fair cut, in percent: 100*(exp(b)-1)
+       cut model2 model3
+      Good   17.7    8.3
+ Very Good   27.2   12.4
+   Premium   26.9   15.0
+     Ideal   37.3   17.5
+
+7. Largest change in any Model 2 coefficient without duplicates: 0.0015 

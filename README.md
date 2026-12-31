@@ -9,11 +9,11 @@ Python, R and Gretl.
 |---|---|
 | Setup and datasets for Python and R | Done |
 | Python: economic development | Done |
-| R: diamond prices | Planned |
+| R: diamond prices | Done |
 | Gretl: Rwanda time series | Planned |
 | Exam notes | Planned |
 
-Results are reported only for the Python project, the one that has been run.
+Results are reported only for the Python and R projects, the ones that have been run.
 
 ## The three projects
 
@@ -93,10 +93,56 @@ output is in [python/outputs/results.txt](python/outputs/results.txt).
 | `x`, `y`, `z` | Length, width and depth in mm |
 | `depth`, `table` | Depth percentage and relative width of the top |
 
-**Plan:** use all prices, with no upper price limit, and model `log(price)` on
-`log(carat)` and cut.
+**Method:** linear regressions of `log(price)`, using all 53,940 diamonds with every price,
+colour and clarity. `cut` is an ordinary factor with Fair as the baseline. Standard errors
+are robust (HC3), because the Breusch-Pagan test shows uneven error spread.
 
-Script: `rstudio/diamond_prices.R` (not written yet).
+1. `log(carat)`
+2. `log(carat)` and cut
+3. `log(carat)`, cut, colour and clarity, as a check
+
+| | Model 1 | Model 2 | Model 3 |
+|---|---|---|---|
+| Price with 1% more carat | +1.68% | +1.70% | +1.88% |
+| R-squared | 0.933 | 0.937 | 0.983 |
+
+Price compared with a Fair cut of the same carat:
+
+| Cut | Model 2 | Model 3 |
+|---|---|---|
+| Good | +17.7% | +8.3% |
+| Very Good | +27.2% | +12.4% |
+| Premium | +26.9% | +15.0% |
+| Ideal | +37.3% | +17.5% |
+
+- Carat has by far the strongest association with price.
+- Better cuts are associated with higher prices once carat is held fixed. Ideal stones have
+  the lowest median price (1,810 US dollars) because they are small (median 0.54 carat).
+- The cut differences roughly halve when colour and clarity are added.
+- With this many rows almost everything is statistically significant, so the size of each
+  effect matters more. These are associations, not causes.
+
+**Data decisions:** the 146 exact duplicate rows are kept, since there is no ID column and
+they may be different stones. Removing them changes no Model 2 coefficient by more than
+0.0015. Some rows have impossible sizes (20 with a 0 mm length, width or depth, 3 with a
+width or depth above 30 mm); they are kept because the models do not use `x`, `y` or `z`.
+An earlier $10,000 price limit and a G / VS1 / VS2 filter are not used: the first removes
+5,222 diamonds based on the outcome itself, the second keeps only 4,495 diamonds.
+
+**Limits:** prices stop at 18,823 US dollars, so the fitted line overshoots for very large
+stones. There are also no prices between 1,454 and 1,546 dollars.
+
+![log(price) against log(carat)](rstudio/outputs/2_log_price_log_carat.png)
+
+**Run it** from the repository folder, with ggplot2, dplyr, lmtest and sandwich installed:
+
+```
+Rscript rstudio/diamond_prices.R
+```
+
+In RStudio, set the working directory to the repository folder and click Source. The script
+is [rstudio/diamond_prices.R](rstudio/diamond_prices.R). Its full output is in
+[rstudio/outputs/results.txt](rstudio/outputs/results.txt).
 
 ### 3. Rwanda time series (Gretl)
 
