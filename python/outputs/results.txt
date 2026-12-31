@@ -40,7 +40,7 @@ Dep. Variable:                  gdp85   R-squared:                       0.523
 Model:                            OLS   Adj. R-squared:                  0.509
 Method:                 Least Squares   F-statistic:                     37.26
 Date:                Thu, 31 Dec 2026   Prob (F-statistic):           2.41e-16
-Time:                        09:36:52   Log-Likelihood:                -1025.2
+Time:                        11:07:35   Log-Likelihood:                -1025.2
 No. Observations:                 106   AIC:                             2058.
 Df Residuals:                     102   BIC:                             2069.
 Df Model:                           3                                         
@@ -70,7 +70,7 @@ Dep. Variable:          np.log(gdp85)   R-squared:                       0.686
 Model:                            OLS   Adj. R-squared:                  0.677
 Method:                 Least Squares   F-statistic:                     74.27
 Date:                Thu, 31 Dec 2026   Prob (F-statistic):           1.49e-25
-Time:                        09:36:52   Log-Likelihood:                -97.105
+Time:                        11:07:35   Log-Likelihood:                -97.105
 No. Observations:                 106   AIC:                             202.2
 Df Residuals:                     102   BIC:                             212.9
 Df Model:                           3                                         
@@ -117,3 +117,10 @@ school     0.1840   0.0262   0.0000            20.1959
 residual skew -0.16, Breusch-Pagan p 0.3093, White p 0.0520
 
 Without only popgrowth 6.8 (n = 105): popgrowth coef -0.0524, p = 0.5130
+
+8. MAIN RESULTS (log GDP per capita, all countries)
+Countries used: 106 (GDP 1985, averages 1960-85), R-squared 0.686
+  invest: coef 0.0450 (+4.6% GDP per 1 percentage point), p < 0.001
+  popgrowth: coef 0.0349 (+3.6% GDP per 1 percentage point), p = 0.7468
+  school: coef 0.1905 (+21.0% GDP per 1 percentage point), p < 0.001
+Conclusion: clearly associated with GDP per capita (p < 0.05): invest, school.

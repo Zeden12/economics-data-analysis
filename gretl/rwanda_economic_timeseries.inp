@@ -1,11 +1,11 @@
-# Rwanda: how are GDP growth, inflation and investment related over time?
-# Command line, from the repo folder: gretlcli -b ./gretl/rwanda_economic_timeseries.inp
-
+# Rwanda growth, inflation, investment. Run: gretlcli -b ./gretl/rwanda_economic_timeseries.inp
+set echo off      # less clutter on screen
+set messages off
 # ---- 1. Load data ----
 # On another computer, edit this one line: the full path of the gretl folder
 set workdir "D:/economics-data-analysis/gretl"
-open data/rwanda_wb.csv
 set verbose off
+open data/rwanda_wb.csv --quiet
 setobs 1 1960 --time-series
 series year = $obsmajor
 series d1994 = (year == 1994)               # genocide year
@@ -19,7 +19,8 @@ list vars = gdp_growth deflator_inflation investment
 
 outfile outputs/results.txt
 # ---- 2. Coverage, plots and description ----
-print "2. YEARS 1960-2025: missing values are left empty"
+printf "\n=== 2. WHAT DOES THE DATA LOOK LIKE? ===\n"
+print "YEARS 1960-2025: missing values are left empty"
 loop foreach i gdp_growth deflator_inflation inflation investment
     printf "%-20s missing %d:", "$i", sum(missing($i))
     loop t = 1..$nobs
@@ -28,8 +29,24 @@ loop foreach i gdp_growth deflator_inflation inflation investment
         endif
     endloop
     printf "\n"
-    string marks = "set arrow from 1994, graph 0 to 1994, graph 1 nohead dt 3; set arrow from 2006, graph 0 to 2006, graph 1 nohead dt 2; set arrow from 2021, graph 0 to 2021, graph 1 nohead dt 2;"
-    gnuplot $i --time-series --with-lines --output=outputs/$i.png { @marks set title "$i (dotted 1994, dashed 2006 and 2021)"; }
+endloop
+# Time plots: same style and colours as the Python and R plots
+strings series_names = defarray("gdp_growth", "deflator_inflation", "inflation", "investment")
+strings titles = defarray("Growth collapsed in 1994, rebounded in 1995", "Deflator inflation peaked in 1975", "Consumer inflation: no data for 1994-95", "Investment jumps in 2006 and 2021")
+strings units = defarray("GDP growth (% a year)", "GDP deflator inflation (% a year)", "Consumer price inflation (% a year)", "Investment (% of GDP)")
+string big = "set terminal pngcairo size 2400,1500 font 'Arial,34' linewidth 3;"   # PNG files only
+string style = "set xlabel 'Year'; set grid; unset key; set linetype 1 lc rgb 0x0072B2;"
+loop foreach y 1994 2006 2021             # dashed orange line and label for each year
+    string style = style ~ " set arrow from $y, graph 0 to $y, graph 1 nohead lc rgb 0xD55E00 dt 2; set label '$y' at $y, graph 0.95 right offset -0.5,0;"
+endloop
+loop i = 1..4
+    string v = series_names[i]
+    string title = titles[i]
+    string unit = units[i]
+    gnuplot @v --time-series --with-lines --output=outputs/@v.png { @big @style set title '@title'; set ylabel '@unit'; }
+    if $sysinfo.gui_mode && (i == 1 || i == 4)   # Gretl window only: growth and investment
+        gnuplot @v --time-series --with-lines --output=display { @style set title '@title'; set ylabel '@unit'; }
+    endif
 endloop
 smpl 1961 2025
 summary vars --simple
@@ -42,11 +59,13 @@ smpl full
 smpl 1961 2025
 
 # ---- 3. ADF unit root tests (H0: unit root, i.e. not stationary) ----
+printf "\n=== 3. ARE THE SERIES STATIONARY? ===\n"
 loop foreach i gdp_growth deflator_inflation investment d_investment
     adf 4 $i --c --test-down
 endloop
 
 # ---- 4. Main model and tests of its errors ----
+printf "\n=== 4. MAIN MODEL: ARE THE ERRORS WELL BEHAVED? ===\n"
 ols gdp_growth const deflator_inflation investment d1994 d0620
 modtest --autocorr 1 --quiet
 scalar p_bg1 = $pvalue
@@ -61,12 +80,19 @@ string opt = use_hac ? "--robust" : ""
 printf "\nHAC standard errors needed (any test p < 0.05)? %s\n", use_hac ? "yes" : "no"
 
 # ---- 5. Main model (final errors), then without the 2006-2020 dummy ----
+printf "\n=== 5. WHAT DOES THE MAIN MODEL SAY? ===\n"
 ols gdp_growth const deflator_inflation investment d1994 d0620 @opt
+matrix b = $coeff                           # keep these results for section 7
+matrix p = 2*pvalue(t, $df, abs($coeff ./ $stderr))
+scalar r2 = $rsq
+scalar first = year[$t1]
+scalar last = year[$t2]
 ols gdp_growth const deflator_inflation investment d1994 @opt
 
 # ---- 6. Checks table ----
 strings names = defarray("Main model", "No 2006-2020 dummy", "No 1994 dummy", "No dummies", "Add 1995 dummy", "Add 1995 and 1975 dummies", "Change in inv., no 2006/21", "Consumer infl. 1996-2025")
 strings specs = defarray("deflator_inflation investment d1994 d0620", "deflator_inflation investment d1994", "deflator_inflation investment d0620", "deflator_inflation investment", "deflator_inflation investment d1994 d0620 d1995", "deflator_inflation investment d1994 d0620 d1995 d1975", "deflator_inflation d_investment d1994 d2006 d2021", "inflation investment d0620")
+printf "\n=== 6. DOES THE ANSWER CHANGE IN OTHER MODELS? ===\n"
 printf "\n6. CHECKS (dependent variable: gdp_growth)\n"
 printf "%-28s %3s %9s %7s %9s %7s %6s\n", "model", "n", "b_infl", "p", "b_inv", "p", "R2"
 loop i = 1..nelem(specs)
@@ -84,6 +110,18 @@ endloop
 printf "\nLimit: real growth is computed using the deflator, so errors in the deflator\n"
 printf "can create a negative link between growth and deflator inflation.\n"
 printf "The inflation result depends on single years (1995, 1975): not a firm finding.\n"
+
+# ---- 7. Main results, taken from the main model in section 5 ----
+printf "\n=== 7. MAIN RESULTS ===\n"
+printf "Years used: %d to %d    R-squared: %.3f\n", first, last, r2
+strings pt = array(4)                        # p-values as text
+loop j = 2..4
+    pt[j] = p[j] < 0.001 ? "p < 0.001" : sprintf("p = %.3f", p[j])
+endloop
+printf "Inflation (deflator):  %9.4f   %s\n", b[2], pt[2]
+printf "Investment (%% of GDP): %9.4f   %s\n", b[3], pt[3]
+printf "1994 dummy:            %9.4f   %s\n", b[4], pt[4]
+printf "Conclusion: %s\n", (p[2] < 0.05 || p[3] < 0.05) ? "inflation or investment is clearly associated with growth." : "growth has no clear association with inflation or investment."
 end outfile
 
 string report = readfile("outputs/results.txt")

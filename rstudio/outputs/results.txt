@@ -105,3 +105,10 @@ Price difference from a Fair cut, in percent: 100*(exp(b)-1)
      Ideal   37.3   17.5
 
 7. Largest change in any Model 2 coefficient without duplicates: 0.0015 
+
+9. MAIN RESULTS (Model 2: log price on log carat and cut)
+Diamonds used: 53940    R-squared: 0.937 
+1% more carat: 1.7% higher price, p < 0.001 
+Cut against Fair : Good +17.7%, Very Good +27.2%, Premium +26.9%, Ideal +37.3% 
+Largest p-value among the cuts: p < 0.001 
+Conclusion: carat and cut are both clearly associated with price. 

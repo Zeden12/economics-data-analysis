@@ -1,13 +1,16 @@
 """How do investment, population growth and schooling relate to GDP per capita?"""
 from pathlib import Path
-import matplotlib
-matplotlib.use("Agg")  # save plots to files without opening windows
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
 from statsmodels.stats.diagnostic import het_breuschpagan, het_white
 from statsmodels.stats.outliers_influence import variance_inflation_factor
+
+# One plot style for every figure: larger text, light grid, same two colours
+BLUE, ORANGE = "#0072B2", "#D55E00"
+plt.rcParams.update({"font.size": 13, "axes.titlesize": 14, "axes.grid": True, "grid.alpha": 0.3,
+                     "axes.spines.top": False, "axes.spines.right": False, "savefig.dpi": 300})
 
 HERE = Path(__file__).resolve().parent  # paths work from any folder
 OUT = HERE / "outputs"
@@ -57,13 +60,16 @@ def check(model):
 for name, m in models.items():
     show(f"\n4. MODEL: {name} GDP", m.summary(), check(m))
 
-fig, axes = plt.subplots(1, 2, figsize=(11, 4))
-for ax, (name, m) in zip(axes, models.items()):
-    ax.scatter(m.fittedvalues, m.resid, s=18)
-    ax.axhline(0, color="black", linewidth=1)
-    ax.set(title=f"{name} GDP model", xlabel="Fitted value", ylabel="Residual")
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+labels = [("GDP model", "Fitted GDP per capita (dollars)", "Residual (dollars)"),
+          ("Log GDP model", "Fitted log GDP per capita", "Residual (log points)")]
+for ax, m, (title, xlabel, ylabel) in zip(axes, models.values(), labels):
+    ax.scatter(m.fittedvalues, m.resid, s=30, color=BLUE)
+    ax.axhline(0, color=ORANGE, linewidth=1.5)
+    ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
+fig.suptitle("Log GDP gives more even residuals", fontsize=17)
 fig.tight_layout()
-fig.savefig(OUT / "residuals_level_vs_log.png", dpi=150)
+fig.savefig(OUT / "residuals_level_vs_log.png")
 
 # ---- 5. Multicollinearity (VIF above about 5 to 10 is a concern) ----
 X = models["log"].model.exog
@@ -87,19 +93,37 @@ for label, sample in [("all countries", df), ("without oil producers", df[df.oil
          f"standard errors: {errors}", f"Intercept: {m.params.iloc[0]:.4f}", table.round(4).to_string(), check(m))
 
 # One country has very fast population growth (6.8): leave out only that one
-one = smf.ols(f"np.log(gdp85) ~ {rhs}", df[df.popgrowth < 6.8]).fit(cov_type="HC3" if robust else "nonrobust")
-show(f"\nWithout only popgrowth 6.8 (n = {int(one.nobs)}): popgrowth coef "
-     f"{one.params['popgrowth']:.4f}, p = {one.pvalues['popgrowth']:.4f}")
+if "popgrowth" in rhs.split(" + "):  # skip if popgrowth is not in the model
+    one = smf.ols(f"np.log(gdp85) ~ {rhs}", df[df.popgrowth < 6.8]).fit(cov_type="HC3" if robust else "nonrobust")
+    show(f"\nWithout only popgrowth 6.8 (n = {int(one.nobs)}): popgrowth coef "
+         f"{one.params['popgrowth']:.4f}, p = {one.pvalues['popgrowth']:.4f}")
 
 # ---- 7. Plot: log GDP against each explanatory variable ----
-fig, axes = plt.subplots(1, 3, figsize=(13, 4), sharey=True)
-for ax, x in zip(axes, ["invest", "popgrowth", "school"]):
-    for oil, color in [("no", "tab:blue"), ("yes", "tab:red")]:
+fig, axes = plt.subplots(1, 3, figsize=(15, 5), sharey=True)
+xlabels = {"invest": "Investment (% of GDP)", "popgrowth": "Working-age population growth (% a year)",
+           "school": "In secondary school (% of working age)"}
+for ax, (x, xlabel) in zip(axes, xlabels.items()):
+    for oil, color, name in [("no", BLUE, "Other countries"), ("yes", ORANGE, "Oil producers")]:
         part = df[df.oil == oil]
-        ax.scatter(part[x], np.log(part.gdp85), s=18, color=color, label=f"oil: {oil}")
-    ax.set_xlabel(x)
-axes[0].set_ylabel("log GDP per capita, 1985")
+        ax.scatter(part[x], np.log(part.gdp85), s=30, color=color, label=name)
+    ax.set_xlabel(xlabel, fontsize=12)
+axes[0].set_ylabel("Log GDP per capita, 1985 (dollars)")
 axes[0].legend()
+fig.suptitle("Higher investment and schooling go with higher GDP", fontsize=17)
 fig.tight_layout()
-fig.savefig(OUT / "scatter_log_gdp.png", dpi=150)
+fig.savefig(OUT / "scatter_log_gdp.png")
+
+# ---- 8. Main results, then open the plot windows ----
+main = smf.ols(f"np.log(gdp85) ~ {rhs}", df).fit(cov_type="HC3" if robust else "nonrobust")
+names = main.params.index.drop("Intercept")
+show("\n8. MAIN RESULTS (log GDP per capita, all countries)",
+     f"Countries used: {int(main.nobs)} (GDP 1985, averages 1960-85), R-squared {main.rsquared:.3f}")
+for name in names:
+    b, p = main.params[name], main.pvalues[name]
+    p_text = "p < 0.001" if p < 0.001 else f"p = {p:.4f}"
+    show(f"  {name}: coef {b:.4f} ({100 * (np.exp(b) - 1):+.1f}% GDP per 1 percentage point), {p_text}")
+clear = [name for name in names if main.pvalues[name] < 0.05]
+show(f"Conclusion: clearly associated with GDP per capita (p < 0.05): {', '.join(clear) or 'none'}.")
 report.close()
+print("\nClose the plot windows to finish.", flush=True)
+plt.show()

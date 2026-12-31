@@ -1,11 +1,13 @@
-2. YEARS 1960-2025: missing values are left empty
+
+=== 2. WHAT DOES THE DATA LOOK LIKE? ===
+YEARS 1960-2025: missing values are left empty
 gdp_growth           missing 1: 1960
-wrote D:/economics-data-analysis/gretl/outputs/gdp_growth.png
 deflator_inflation   missing 1: 1960
-wrote D:/economics-data-analysis/gretl/outputs/deflator_inflation.png
 inflation            missing 9: 1960 1961 1962 1963 1964 1965 1966 1994 1995
-wrote D:/economics-data-analysis/gretl/outputs/inflation.png
 investment           missing 0:
+wrote D:/economics-data-analysis/gretl/outputs/gdp_growth.png
+wrote D:/economics-data-analysis/gretl/outputs/deflator_inflation.png
+wrote D:/economics-data-analysis/gretl/outputs/inflation.png
 wrote D:/economics-data-analysis/gretl/outputs/investment.png
 
                           Mean      Median        S.D.         Min         Max
@@ -38,6 +40,8 @@ Two-tailed critical values for n = 64: 5% 0.2461, 1% 0.3198
                           1.0000          0.0892 deflator_infla~
                                           1.0000 investment
 
+
+=== 3. ARE THE SERIES STATIONARY? ===
 
 Augmented Dickey-Fuller test for gdp_growth
 testing down from 4 lags, criterion AIC
@@ -94,6 +98,8 @@ unit-root null hypothesis: a = 1
   asymptotic p-value 3.559e-23
   1st-order autocorrelation coeff. for e: -0.039
 
+
+=== 4. MAIN MODEL: ARE THE ERRORS WELL BEHAVED? ===
 
 Model 1: OLS, using observations 1961-2025 (T = 65)
 Dependent variable: gdp_growth
@@ -155,6 +161,8 @@ with p-value = P(Chi-square(9) > 17.237239) = 0.045128
 
 HAC standard errors needed (any test p < 0.05)? yes
 
+=== 5. WHAT DOES THE MAIN MODEL SAY? ===
+
 Model 2: OLS, using observations 1961-2025 (T = 65)
 Dependent variable: gdp_growth
 HAC standard errors, bandwidth 3, Bartlett kernel
@@ -198,6 +206,8 @@ rho                  0.185085   Durbin-Watson        1.592835
 Excluding the constant, p-value was highest for variable 4 (investment)
 
 
+=== 6. DOES THE ANSWER CHANGE IN OTHER MODELS? ===
+
 6. CHECKS (dependent variable: gdp_growth)
 model                          n    b_infl       p     b_inv       p     R2
 Main model                    65    -0.004   0.976     0.064   0.638  0.517
@@ -213,3 +223,10 @@ Consumer infl. 1996-2025      30     0.033   0.759     0.140   0.458  0.123
 Limit: real growth is computed using the deflator, so errors in the deflator
 can create a negative link between growth and deflator inflation.
 The inflation result depends on single years (1995, 1975): not a firm finding.
+
+=== 7. MAIN RESULTS ===
+Years used: 1961 to 2025    R-squared: 0.517
+Inflation (deflator):    -0.0036   p = 0.976
+Investment (% of GDP):    0.0635   p = 0.638
+1994 dummy:             -55.2566   p < 0.001
+Conclusion: growth has no clear association with inflation or investment.

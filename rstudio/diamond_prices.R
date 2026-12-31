@@ -71,18 +71,39 @@ cat("\n7. Largest change in any Model 2 coefficient without duplicates:",
     signif(max(abs(coef(m2) - coef(m2u))), 2), "\n")
 
 # ---- 8. Plots ----
+blue <- "#0072B2"; orange <- "#D55E00"                   # same two colours in every project
+theme_set(theme_minimal(base_size = 15))                 # one clean style, larger text
 save_plot <- function(p, file) {
   if (interactive()) print(p)                            # also show in RStudio
-  ggsave(file.path(out, file), p, width = 7, height = 4.5, dpi = 150)
+  ggsave(file.path(out, file), p, width = 8, height = 5, dpi = 300, bg = "white")
 }
-save_plot(ggplot(d, aes(price)) + geom_histogram(binwidth = 500, boundary = 0) +
-  labs(title = "Price distribution", x = "Price (US$)", y = "Diamonds"), "1_price_distribution.png")
-save_plot(ggplot(d, aes(log(carat), log(price))) + geom_point(alpha = 0.05) +
-  geom_smooth(method = "lm", formula = y ~ x) +
-  labs(title = "log(price) against log(carat)"), "2_log_price_log_carat.png")
-save_plot(ggplot(d, aes(cut, price)) + geom_boxplot() + scale_y_log10() +
-  labs(title = "Price by cut", x = "Cut", y = "Price (US$, log scale)"), "3_price_by_cut.png")
+save_plot(ggplot(d, aes(price)) + geom_histogram(binwidth = 500, boundary = 0, fill = blue) +
+  labs(title = "Half of diamonds cost $2,401 or less", x = "Price (US$)",
+       y = "Number of diamonds"), "1_price_distribution.png")
+save_plot(ggplot(d, aes(log(carat), log(price))) + geom_point(alpha = 0.05, colour = blue) +
+  geom_smooth(method = "lm", formula = y ~ x, colour = orange) +
+  labs(title = "Heavier diamonds cost more", x = "Log of weight (carat)",
+       y = "Log of price (US$)"), "2_log_price_log_carat.png")
+save_plot(ggplot(d, aes(cut, price)) + geom_boxplot(fill = blue, alpha = 0.35) + scale_y_log10() +
+  labs(title = "Ideal cut has the lowest median price", x = "Cut quality",
+       y = "Price (US$, log scale)"), "3_price_by_cut.png")
 res <- data.frame(fitted = fitted(m2), residual = resid(m2))
-save_plot(ggplot(res, aes(fitted, residual)) + geom_point(alpha = 0.05) + geom_hline(yintercept = 0) +
-  labs(title = "Model 2 residuals", x = "Fitted log(price)", y = "Residual"), "4_residuals_model2.png")
+save_plot(ggplot(res, aes(fitted, residual)) + geom_point(alpha = 0.05, colour = blue) +
+  geom_hline(yintercept = 0, colour = orange, linewidth = 1) +
+  labs(title = "Model 2 errors are unevenly spread", x = "Fitted log price (US$)",
+       y = "Residual (log points)"), "4_residuals_model2.png")
+
+# ---- 9. Main results ----
+ct <- coeftest(m2, vcov = vcovHC(m2, type = "HC3"))
+k <- grep("^cut", rownames(ct))                          # rows of the cut coefficients
+pct <- sprintf("%+.1f%%", 100 * (exp(ct[k, 1]) - 1))
+clear <- all(ct[c(which(rownames(ct) == "log(carat)"), k), 4] < 0.05)
+p_text <- function(p) if (p < 0.001) "p < 0.001" else paste("p =", round(p, 4))
+cat("\n9. MAIN RESULTS (Model 2: log price on log carat and cut)\n")
+cat("Diamonds used:", nobs(m2), "   R-squared:", round(summary(m2)$r.squared, 3), "\n")
+cat("1% more carat:", paste0(round(ct["log(carat)", 1], 2), "%"), "higher price,", p_text(ct["log(carat)", 4]), "\n")
+cat("Cut against", levels(d$cut)[1], ":", paste(sub("cut", "", rownames(ct)[k]), pct, collapse = ", "), "\n")
+cat("Largest p-value among the cuts:", p_text(max(ct[k, 4])), "\n")
+cat("Conclusion:", if (clear) "carat and cut are both clearly associated with price." else
+    "not every carat or cut effect is clear.", "\n")
 sink()
