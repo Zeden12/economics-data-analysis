@@ -1,0 +1,119 @@
+1. DATA
+Rows: 121, duplicate rows: 0
+Missing values in model variables:
+gdp85        13
+invest        0
+popgrowth    14
+school        3
+
+2. SAMPLE
+Countries kept: 106, dropped: 15
+Dropped countries by what is missing:
+gdp85 + popgrowth             12
+school                         1
+gdp85 + popgrowth + school     1
+popgrowth + school             1
+Oil producers among those kept: 8
+
+3. DESCRIPTIVE STATISTICS
+          gdp85  invest  popgrowth  school
+count    106.00  106.00     106.00  106.00
+mean    5607.64   17.51       2.29    5.32
+std     5584.19    7.70       1.00    3.44
+min      412.00    4.10       0.30    0.40
+25%     1218.00   11.85       1.70    2.40
+50%     3484.50   16.95       2.40    4.70
+75%     7395.00   23.28       2.90    8.00
+max    25635.00   36.90       6.80   11.90
+
+CORRELATIONS
+           gdp85  invest  popgrowth  school
+gdp85      1.000   0.570     -0.229   0.697
+invest     0.570   1.000     -0.339   0.602
+popgrowth -0.229  -0.339      1.000  -0.213
+school     0.697   0.602     -0.213   1.000
+
+4. MODEL: level GDP
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                  gdp85   R-squared:                       0.523
+Model:                            OLS   Adj. R-squared:                  0.509
+Method:                 Least Squares   F-statistic:                     37.26
+Date:                Thu, 31 Dec 2026   Prob (F-statistic):           2.41e-16
+Time:                        09:36:52   Log-Likelihood:                -1025.2
+No. Observations:                 106   AIC:                             2058.
+Df Residuals:                     102   BIC:                             2069.
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept  -1591.7509   1564.399     -1.017      0.311   -4694.728    1511.227
+invest       163.1607     64.547      2.528      0.013      35.133     291.189
+popgrowth   -192.0862    405.523     -0.474      0.637    -996.440     612.268
+school       899.5435    138.950      6.474      0.000     623.938    1175.149
+==============================================================================
+Omnibus:                       44.289   Durbin-Watson:                   2.048
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):              140.707
+Skew:                           1.446   Prob(JB):                     2.79e-31
+Kurtosis:                       7.847   Cond. No.                         84.4
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+residual skew 1.47, Breusch-Pagan p 0.0000, White p 0.0000
+
+4. MODEL: log GDP
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:          np.log(gdp85)   R-squared:                       0.686
+Model:                            OLS   Adj. R-squared:                  0.677
+Method:                 Least Squares   F-statistic:                     74.27
+Date:                Thu, 31 Dec 2026   Prob (F-statistic):           1.49e-25
+Time:                        09:36:52   Log-Likelihood:                -97.105
+No. Observations:                 106   AIC:                             202.2
+Df Residuals:                     102   BIC:                             212.9
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept      6.2217      0.246     25.244      0.000       5.733       6.711
+invest         0.0450      0.010      4.426      0.000       0.025       0.065
+popgrowth      0.0349      0.064      0.546      0.586      -0.092       0.162
+school         0.1905      0.022      8.700      0.000       0.147       0.234
+==============================================================================
+Omnibus:                        7.154   Durbin-Watson:                   2.013
+Prob(Omnibus):                  0.028   Jarque-Bera (JB):                7.639
+Skew:                           0.429   Prob(JB):                       0.0219
+Kurtosis:                       3.997   Cond. No.                         84.4
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+residual skew 0.43, Breusch-Pagan p 0.0649, White p 0.0409
+
+5. VIF
+invest: 1.69
+popgrowth: 1.13
+school: 1.57
+
+6. PREFERRED MODEL, all countries
+n = 106, R-squared = 0.686, standard errors: robust HC3
+Intercept: 6.2217
+             coef  std_err  p_value  pct_change_in_gdp
+invest     0.0450   0.0118   0.0001             4.6033
+popgrowth  0.0349   0.1081   0.7468             3.5515
+school     0.1905   0.0308   0.0000            20.9802
+residual skew 0.43, Breusch-Pagan p 0.0649, White p 0.0409
+
+6. PREFERRED MODEL, without oil producers
+n = 98, R-squared = 0.775, standard errors: robust HC3
+Intercept: 6.5842
+             coef  std_err  p_value  pct_change_in_gdp
+invest     0.0439   0.0108   0.0001             4.4920
+popgrowth -0.1389   0.0650   0.0327           -12.9642
+school     0.1840   0.0262   0.0000            20.1959
+residual skew -0.16, Breusch-Pagan p 0.3093, White p 0.0520
+
+Without only popgrowth 6.8 (n = 105): popgrowth coef -0.0524, p = 0.5130

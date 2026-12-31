@@ -8,12 +8,12 @@ Python, R and Gretl.
 | Part | State |
 |---|---|
 | Setup and datasets for Python and R | Done |
-| Python: economic development | Planned |
+| Python: economic development | Done |
 | R: diamond prices | Planned |
 | Gretl: Rwanda time series | Planned |
 | Exam notes | Planned |
 
-No models have been estimated yet, so this page reports no results.
+Results are reported only for the Python project, the one that has been run.
 
 ## The three projects
 
@@ -27,17 +27,55 @@ No models have been estimated yet, so this page reports no results.
 |---|---|
 | `gdp60`, `gdp85` | GDP per capita in 1960 and 1985 |
 | `gdpgrowth` | Average growth of GDP per capita, 1960 to 1985 (percent) |
-| `popgrowth` | Average growth of the working-age population, 1960 to 1985 (percent) |
-| `invest` | Average investment as a share of GDP, 1960 to 1985 (percent) |
-| `school` | Average share of the working-age population in secondary school, 1960 to 1985 (percent) |
+| `popgrowth` | Average growth rate of the working-age population, 1960 to 1985 (percent) |
+| `invest` | Average ratio of investment, including government investment, to GDP, 1960 to 1985 (percent) |
+| `school` | Average fraction of the working-age population enrolled in secondary school, 1960 to 1985 (percent) |
 | `literacy60` | Share of people over 15 who could read and write in 1960 (percent) |
 | `oil`, `inter`, `oecd` | Oil producer, better quality data, OECD member (yes/no) |
 
-**Plan:** check whether the logarithm of GDP per capita fits better than GDP per capita
-itself. Results will be described as associations, not causes, because one snapshot
-across countries cannot show what causes what.
+**Method:** linear regression of GDP per capita in 1985 on `invest`, `popgrowth` and
+`school`, first with GDP itself and then with its logarithm, on the same 106 countries.
+15 countries are left out because a variable the model needs is missing: 13 have no 1985
+GDP (all also lack `popgrowth`), 1 lacks `school`, and 1 lacks `popgrowth` and `school`.
 
-Script: `python/economic_development.py` (not written yet).
+**Why log GDP:** the residuals of the plain GDP model fan out, while those of the log model
+are much more even (residual skew 1.47 against 0.43). R-squared was not used to choose,
+because the two models have different outcomes. Variance inflation factors are below 1.7.
+White's test signals uneven error spread (p = 0.041, Breusch-Pagan p = 0.065), so the log
+model uses robust (HC3) standard errors.
+
+**Results** (change in GDP per capita associated with 1 percentage point more of each
+variable, holding the other two fixed):
+
+| Variable | All countries (106) | Without oil producers (98) |
+|---|---|---|
+| `invest` | +4.6% (p < 0.001) | +4.5% (p < 0.001) |
+| `school` | +21.0% (p < 0.001) | +20.2% (p < 0.001) |
+| `popgrowth` | +3.6% (p = 0.75) | -13.0% (p = 0.033) |
+| R-squared | 0.686 | 0.775 |
+
+- Investment and schooling are associated with higher GDP per capita in both samples.
+- The population growth result depends on the sample. With all countries there is no clear
+  relationship; without oil producers it is negative.
+- One oil producer has very fast population growth (6.8) and the highest GDP. Leaving out
+  only that country gives a `popgrowth` coefficient of -0.052 (p = 0.51), so it does not
+  explain the difference by itself.
+
+These are associations, not causes: one snapshot across countries cannot show what causes
+what, and richer countries may also be able to invest and school more.
+
+![Residuals of the two models](python/outputs/residuals_level_vs_log.png)
+
+**Run it** from the repository folder:
+
+```
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r python\requirements.txt
+.venv\Scripts\python.exe python\economic_development.py
+```
+
+The script is [python/economic_development.py](python/economic_development.py). Its full
+output is in [python/outputs/results.txt](python/outputs/results.txt).
 
 ### 2. Diamond prices (R)
 
@@ -74,7 +112,7 @@ Script: `rstudio/diamond_prices.R` (not written yet).
 
 Script: `gretl/rwanda_economic_timeseries.inp` (not written yet).
 
-## Data checks so far
+## Data checks
 
 | File | Rows × columns | Missing values | Exact duplicate rows |
 |---|---|---|---|
